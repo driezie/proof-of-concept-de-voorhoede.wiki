@@ -4,12 +4,9 @@ Met dit project gaan we voor onze laatste sprinten verbeteren door middel van al
 
 ## Context
 
-Deze leertaak hoort bij sprint 11 "Pleasurable UI". Dit is een leertaak die je in een team uitvoert voor een opdrachtgever.
-
-In het college S11W1-01-Sprintplanning en S11W1-02-Feature-branches-pull-requests wordt de opdracht en de werkwijze uitgelegd.
+Deze leertaak hoort bij sprint 12 "Proof of concept". Dit is een leertaak die je in een alleen uitvoert voor een opdrachtgever.
 
 ## Doel van deze opdracht
-Je leert hoe je met een team een interactieve website kan ontwerpen en maken.
 
 ## Werkwijze
 Je werkt in een team aan de website voor een opdrachtgever. 
@@ -30,8 +27,11 @@ In de analysefase inventariseer je wat er moet gebeuren om de leertaak uit te vo
 Bekijk en bespreek al het gemaakte werk, maak afspraken met je team en een [planning](#samenwerken--planning). 
 
 ### Samenwerken & planning
-De eerste week gaan we voorbereiden en de eerste week (5 dagen van Mei 13 tot Mei 17). Tweede week (4 dagen van Mei 21 tot Mei 24) en de derde week (3 dagen Mei 27 tot en met Mei 29)
+De eerste week willen we samen een briefing en debriefing maken. Hierbij gaan we ook met zn alle een sitemap maken en een database ontwerp. Deze willen we allemaal gaan maken in ons project.
 
+De tweede week wil ik echt focussen op het bouwen van de website. Ik wil hem echt goed maken zodat ze gebruiker blij is met het ind resultaat.
+
+### Setup
 
 In de analysefase bespreek je als team welke werkzaamheden er zijn, wie wat gaat doen en maak je een planning. 
 Er is veel werk aan de winkel deze sprint, maak afspraken om elke dag aan het project te werken en hoe jullie elkaar op de hoogte houden van de vorderingen.
