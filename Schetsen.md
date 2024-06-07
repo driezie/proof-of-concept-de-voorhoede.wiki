@@ -9,7 +9,10 @@ Bepaal welke pagina's jullie gaan ontwerpen en bouwen, welke url's daarbij horen
 *Ontwerp designs*
 
 Dit zijn 2 verschillende layout designs van de home pagina. 
-![Screenshot 2024-06-07 at 11 54 42](https://github.com/driezie/proof-of-concept-de-voorhoede/assets/80174866/d883f16d-af32-42c4-83bd-e7056cbe812e)
+
+![Home page(darkmode)](https://github.com/driezie/proof-of-concept-de-voorhoede/assets/80174866/4690bd8b-1966-4b54-9da6-f1e8fb10676e)
+
+![Home page](https://github.com/driezie/proof-of-concept-de-voorhoede/assets/80174866/7f6be9c6-28f7-4ded-b2ea-197640f7b317)
 
 
 
