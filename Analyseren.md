@@ -1,18 +1,19 @@
-# Pleasurable Interface
+# ➰ Iteratie 1
+## Pleasurable Interface
 
 Met dit project gaan we voor onze laatste sprinten verbeteren door middel van alle dingen die wij in alle springs hebben geleerd toe te voegen aan het project voor de opdrachtgever voor de "De Voorhoede".
 
-## Context
+### Context
 
 Deze leertaak hoort bij sprint 12 "Proof of concept". Dit is een leertaak die je in een alleen uitvoert voor een opdrachtgever.
 
-## Doel van deze opdracht
+### Doel van deze opdracht
 
-## Werkwijze
+### Werkwijze
 Je werkt in een team aan de website voor een opdrachtgever. 
 Zorg dat je duidelijk afspraken maakt en elkaar dagelijks op de hoogte houdt van vorderingen. Samen met jouw team ben je verantwoordelijk voor de planning, het samenwerkingsproces én het eindresultaat.
 
-## Code Afspraken 
+### Code Afspraken 
 - NL comments 
 - 1st variable lowercase 
 - Don't repeat yourself 
@@ -22,7 +23,7 @@ Zorg dat je duidelijk afspraken maakt en elkaar dagelijks op de hoogte houdt van
 
 Deze opdracht gaat over alle fases van de DLC [analyseren](#analyseren), [ontwerpen](#ontwerpen), [bouwen](#bouwen), [integreren](#integreren) en [testen](#testen).
 
-## Analyseren
+### Analyseren
 In de analysefase inventariseer je wat er moet gebeuren om de leertaak uit te voeren. 
 Bekijk en bespreek al het gemaakte werk, maak afspraken met je team en een [planning](#samenwerken--planning). 
 
