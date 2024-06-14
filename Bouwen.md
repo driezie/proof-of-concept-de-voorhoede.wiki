@@ -46,5 +46,68 @@ In de bestanden haal ik het op het hetvolgende op:
 <% }) %>  
 ```
 
+## Server.js
+Ik heb voor de server.js bestanden een simpele methode gebruikt om mijn pagina's in te laden. Dit doe ik omdat dit mij dan minder kost om deze paginas te maken, en dus  ook eventueel als ik de paginas wil uitbreiden.
+
+Ik heb 2 verschillende functies gemaakt. Eentje met statische informatie en eentje waar ik custom data naar doorstuur.
+
+> Statische functie
+```js
+
+// Routes om pagina's weer te geven met de thema voorkeur
+const pages = ['vacancies', 'about', 'news', 'members', 'contact', 'cases'];
+
+pages.forEach(page => {
+  app.get(`/${page}`, (req, res) => {
+
+    if (page === 'vacancies') {
+      fetchFromApi('/dda_agencies_vacancies').then(data => {
+        console.log(data);
+        // Render de template voor elke pagina met het huidige thema en de data van de API
+        res.render(page, { data: data.data });
+      });
+      return;
+    } else if (page === 'members') {
+      fetchFromApi('/dda_agencies').then(data => {
+        // Render de template voor elke pagina met het huidige thema en de data van de API
+        res.render(page, { data: data.data });
+      });
+      return;
+    }
+    // Render de template voor elke pagina met het huidige thema
+    res.render(page);
+  });
+});
+```
+
+
+> Details functie
+```js
+
+const detailPages = ['member', 'vacancy'];
+
+detailPages.forEach(page => {
+  if (page === 'member') {
+    app.get(`/${page}/:id`, (req, res) => {
+      fetchFromApi('/dda_agencies/' + req.params.id + "?fields=*.*").then(data => {
+        // Render the template for each page with the current theme and the data from the API
+        res.render(page, { member: data.data})
+      });
+    });
+  } else if (page === 'vacancy') {
+    app.get(`/${page}/:id`, (req, res) => {
+      fetchFromApi('/dda_agencies_vacancies/' + req.params.id + "?fields=*.*").then(data => {
+        // Render the template for each page with the current theme and the data from the API
+        res.render(page, { data: data.data})
+      });
+    });
+  }
+});
+```
+
+
+
+
+
 JavaScript
 Op dit moment gebruik ik nog geen posts
