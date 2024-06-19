@@ -4,7 +4,6 @@ Deze sprint was gefocused op het ontwerpen van een concept voor een nieuwe opdra
 
 Ik heb 1 `./helper` bestand toegevoegd zodat ik op een makkelijkere manier data vanuit de database kan ophalen. Dit is de `fetchManager.js`
 
-> fetchManager.js
 ```js
 
 // Functie om een HTTP-verzoek te doen met behulp van de Fetch API
@@ -43,7 +42,6 @@ const fetchFromApi = (endpoint) => {
 Voor elke pagina heb ik een foreach loop gemaakt zodat ik niet voor elke pagina opnieuw een `app.get()` hoef te gebruiken.
 const pages = ['pagina1', 'pagina2', 'pagina3', 'pagina4', 'pagina5'];
 
-> server.js
 ```js
 
 pages.forEach(page => {
