@@ -1,113 +1,270 @@
-De kern van het project ligt vooral aan het ontwerp van de pagina. Bij dit ontwerp heb ik met **mobile-first** de website gemaakt. Hierbij heb ik gefocussed op wat de gebruiker als eerste wilt zien.
+Deze sprint was gefocused op het ontwerpen van een concept voor een nieuwe opdrachtgever waarbij we alles waar we hebben geleerd dit jaar toepassen in de oplossing. Voor de opdracht voor Dutch Digital Agency hebben wij 2 API's gekregen met informatie over de agencies en vacatures. Om de database nog extra te vullen heb ik in totaal 17 nieuwe agencies toegevoegd zodat de database een stuk voller zal zijn.
 
-HTML / EJS
+## Helpers
 
-Ik heb bij de homepagina eigenlijk op dit moment nog geen informatie staan. Ik wil evenementen ophalen en nieuws ophalen maar op dit moment staat het nog statisch op de website. Ik heb voor alle vacatures 1 functie gemaakt waarin ik de data doorgeeft en een html format terug krijg:
+Ik heb 1 `./helper` bestand toegevoegd zodat ik op een makkelijkere manier data vanuit de database kan ophalen. Dit is de `fetchManager.js`
 
-> / components/vacancy.ejs
-```ejs
-<li class="vacancy">
-    <div class="title">
-        <h3>
-            <%= item.title %>
-        </h3>
-        <a class="btn primary" href="/vacancy/<%= item.id %>">Bekijk vacature</a>
-    </div>
-   
-    <div class="details">
-        <!-- Uren per week -->
-        <% if (item.hours == null) { %>
-            <p>- uur</p>
-        <% } else { %>
-            <p><%= item.hours %> uur</p>
-        <% } %>
-
-        <!-- Salaris -->
-        <% if (item.salary == null) { %>
-            <p>Salaris: -</p>
-        <% } else { %>
-            <p>Salaris: <%= item.salary %></p>
-        <% } %>
-
-        <!-- Baan -->
-        <% if (item.employment == null) { %>
-            <p>Baan: Onbekend</p>
-        <% } else { %>
-            <p>Baan: <%= item.employment %></p>
-        <% } %>
-    </div>
-</li>
-```
-
-In de bestanden haal ik het op het hetvolgende op:
-```ejs
-<% data.forEach(item => { %>
-    <%- include('components/vacancy', { item: item }) %>
-<% }) %>  
-```
-
-## Server.js
-Ik heb voor de server.js bestanden een simpele methode gebruikt om mijn pagina's in te laden. Dit doe ik omdat dit mij dan minder kost om deze paginas te maken, en dus  ook eventueel als ik de paginas wil uitbreiden.
-
-Ik heb 2 verschillende functies gemaakt. Eentje met statische informatie en eentje waar ik custom data naar doorstuur.
-
-> Statische functie
+> fetchManager.js
 ```js
 
-// Routes om pagina's weer te geven met de thema voorkeur
-const pages = ['vacancies', 'about', 'news', 'members', 'contact', 'cases'];
+// Functie om een HTTP-verzoek te doen met behulp van de Fetch API
+export async function makeFetchRequest(url, method, body = null) {
+  // Opties object om het fetch verzoek te configureren
+  const options = {
+    method, // HTTP-methode (GET, POST, DELETE, PATCH, etc.)
+    headers: {
+      'Content-Type': 'application/json' // Geef aan dat de request body JSON is
+    }
+  };
+  // Als er een body is, voeg deze dan toe aan het opties object na het "stringiferen"
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+  // Doe het fetch verzoek met de opgegeven URL en opties
+  const response = await fetch(url, options);
+  // Geef het response terug
+  return response;
+}
+```
+
+Vanuit deze helper heb ik deze functie gebruikt zodat ik deze vaker kan ophalen:
+```js
+
+// Fetch de data van de API
+const fetchFromApi = (endpoint) => {
+  return makeFetchRequest(apiUrl + endpoint).then(response => response.json());
+};
+```
+
+## Server
+
+### Pagina laden
+
+Voor elke pagina heb ik een foreach loop gemaakt zodat ik niet voor elke pagina opnieuw een `app.get()` hoef te gebruiken.
+const pages = ['pagina1', 'pagina2', 'pagina3', 'pagina4', 'pagina5'];
+
+> server.js
+```js
 
 pages.forEach(page => {
   app.get(`/${page}`, (req, res) => {
-
-    if (page === 'vacancies') {
-      fetchFromApi('/dda_agencies_vacancies').then(data => {
-        console.log(data);
-        // Render de template voor elke pagina met het huidige thema en de data van de API
-        res.render(page, { data: data.data });
-      });
-      return;
-    } else if (page === 'members') {
-      fetchFromApi('/dda_agencies').then(data => {
-        // Render de template voor elke pagina met het huidige thema en de data van de API
-        res.render(page, { data: data.data });
-      });
-      return;
-    }
-    // Render de template voor elke pagina met het huidige thema
-    res.render(page);
+    // Hier komt de data wat er in moet geladen op elke pagina
   });
 });
 ```
 
+#### Pagina laden met data
+Bij dit voorbeeld maak ik gebruik van de [helper](#Helpers) functie om mijn data in te halen. Ik wil hier 1 gekozen agency inladen als je vanuit de vacature hier heen gaat of vanaf de groepen met alle leden hier heen gaat.
 
-> Details functie
+Uiteindelijk wordt de data ingeladen in de `data` item die ik daarna kan ophalen op de ejs pagina's.
+
+fetchFromApi('/dda_agencies/' + req.params.id + "?fields=*.*.*.*").then(data => {
+  // Render de pagina voor elk lid en de data van de API
+  res.render(page, { member: data.data || [] });
+});
+
+## Pagina laden met data met zoekresultaat
+Bij dit voorbeeld maak ik gebruik van de [helper](#Helpers) functie om mijn data in te halen. Ik wil hier filteren op de lijst. Deze functie kan ik gebruiken voor zowel als de vacatures als de leden. 
+
+De endpoint van de api is wat langer. Dit komt omdat ik zowel als de informatie van de agency op wil halen maar ook de vacatures informatie Dus je kan vanuit het zoeken van het leden vinden dat het eventueel een vacature heeft die bij dat bedrijf hoort.
+
+Daarna gebruikt hij de helpers functie en laat het zien zoals ik doe als de rest van alle pagina's door middel van `res.render`
+
 ```js
 
-const detailPages = ['member', 'vacancy'];
+if (req.query.s) {
+  endpoint += `?filter[_or][0][title][_contains]=${req.query.s}&filter[_or][1][summary][_contains]=${req.query.s}&filter[_or][2][description][_contains]=${req.query.s}&filter[_or][3][vacancies][title][_contains]=${req.query.s}&filter[_or][4][vacancies][description][_contains]=${req.query.s}&filter[_or][5][vacancies][employment][_contains]=${req.query.s}`;
+}
+fetchFromApi(endpoint).then(data => {
+  // Render the template for the members page with the data from the API
+  res.render(page, { data: data.data || []});
+})
+```
 
-detailPages.forEach(page => {
-  if (page === 'member') {
-    app.get(`/${page}/:id`, (req, res) => {
-      fetchFromApi('/dda_agencies/' + req.params.id + "?fields=*.*").then(data => {
-        // Render the template for each page with the current theme and the data from the API
-        res.render(page, { member: data.data})
-      });
-    });
-  } else if (page === 'vacancy') {
-    app.get(`/${page}/:id`, (req, res) => {
-      fetchFromApi('/dda_agencies_vacancies/' + req.params.id + "?fields=*.*").then(data => {
-        // Render the template for each page with the current theme and the data from the API
-        res.render(page, { data: data.data})
-      });
-    });
-  }
+## Pagina inladen van 1 vacature
+In dit voorbeeld wil ik er voor zorgen dat je de gegevens en informatie van de agency ziet, maar ik wil er ook voor zorgen dat je naar de volgende agency kan drukken. 
+
+Alleen wil ik er dus  ook voor zorgen dat als je de laatste agency hebt, dat je daarna weer terug gaat naar de eerste agency. Daarom heb ik de if statement gemaakt in deze functie.
+
+Als dit allemaal gedaan is wordt ik weer geredirect naar hoe ik de member zelf in laad. Dit heb ik gedaan zodat ik niet opnieuw een functie hoef te schrijven om dit te moeten inladen.
+
+```js
+
+app.get('/member/next/:id', (req, res) => {
+  fetchFromApi('/dda_agencies?fields=*.*.*.*').then(allMembersData => {
+    const members = allMembersData.data;
+    // Bekijk de huidige positie van het lid in de lijst
+    const currentMemberIndex = members.findIndex(member => member.id == req.params.id);
+        
+    // Bepaal de positie van het volgende lid
+    let nextMemberIndex;
+    if (currentMemberIndex >= 0 && currentMemberIndex < members.length - 1) {
+      nextMemberIndex = currentMemberIndex + 1;
+    } else {
+      nextMemberIndex = 0;
+    }
+        
+    // Haal de ID van het volgende lid op
+    const nextMemberId = members[nextMemberIndex].id;
+        
+    // Redirect naar de pagina van het volgende lid
+    res.redirect(`/member/${nextMemberId}`);
+  });
 });
+```
+
+## 404 Pagina's
+Voor de pagina's waar ik nog niet aan ben gekomen heb ik een 404 pagina aan toe gegeven. Hierdoor krijg ik geen pagina's die rare errors geven maar zal er een pagina laden waar er staat dat de pagina niet is gevonden.
+
+// Routes om pagina's weer te geven 404
+const pages404 = ['apply', 'sitemap', 'privacy', 'cases', '/theme/darkmode', '/theme/lightmode'];
+
+pages404.forEach(page => {
+  app.get(`/${page}`, (req, res) => {
+    res.render('404');
+  });
+});
+
+## Applicatie starten
+
+Om de applicatie te kunnen starten maak ik gebruik van `app.listen()`. Dit is hoe ik dit heb gedaan:
+```js
+
+// Set the port number
+app.set('port', process.env.PORT || 8000);
+
+// Start de Express server
+app.listen(app.get('port'), function() {
+  console.log(`Applicatie gestart op http://localhost:${app.get('port')}`);
+});
+```
+
+
+## EJS
+
+### Vacature component
+
+In deze component laad ik de vacature op. Omdat ik deze op verschillende pagina's inlaad heb ik er voor gekozen om dit in te laden via een component.
+
+#### De layout
+Ik heb verschillende layout's geprobeerd. Ik had in het begin een layout die de hele breedte van de lijst gebruikte, alleen hier zag ik meer issues bijkomen. Er was aan de rechterkant geen informatie of blanke space die makkelijk gebruikt kon worden. Daarom heb ik besloten om er 2 naast elkaar te hebben zodat je meer content kunt zien en minder ver hoeft te scrollen.
+
+Door middel van de svg foto's bij de details van de vacatures ziet de gebruiker sneller wat er wordt bedoeld. Dit helpt de gebruiker met lezen.
+
+#### De Foto
+Voor de vacature wordt automatisch de vacature foto ingeladen met de hoogte en breedte om layout shifts te voorkomen. [Lees hier meer](https://cloudinary.com/blog/guest_post/fix-layout-shifts-with-next-js-image-component). Ik heb ook er voor gezorgd dat de foto automatisch een andere kleur krijgt als de pagina moet inladen, Hierdoor kan je zien dat hier een foto hoort, maar deze nog niet is ingeladen. Ook heb ik een fallback gegeven aan de vacature pagina. Het kan zijn dat de gebruiker geen foto hiervoor heeft of deze is vergeten. Als dat zo is wordt de foto van de agency laten zien. Dit voorkomt foto's van niet inladen.
+
+#### Datum
+In de database werd de datum opgeslagen met tijd. Ik vond dit persoonlijk niet persee nodig dus  ik heb een kleine functie gemaakt die er voor zorgt dat de manier waarop de datum wordt laten zien anders wordt.
+
+> Voor
+```py
+2022-09-16T12:00:00
+```
+
+> Na
+```py
+16 september 2022
+```
+Voor elke details wil ik dit laten zien als er daadwerkelijk content is toegevoegd dus ik heb bij elke detail een `if statement` toegevoegd. Hier is een voorbeeld:
+```ejs
+
+<% if (item.locatie !== null) { %>
+  <div class="tag">
+    <svg>
+    <p><%= item.locatie %></p>
+  </div>
+<% } %>
+```
+
+#### Inladen op een pagina
+Voor elke vacature wil ik een component aanmaken zodat je niet elke keer `copy/paste` moet doen voor elke component. Hier is hoe ik dit heb gedaan door middel van een `foreach` loop
+
+```ejs
+
+<% data.forEach(item => { %>
+  <%- include('components/vacancy', { item: item }) %>
+<% }) %> 
+```
+
+
+Bekijk hier de vacature layouten hoe ik dit uiteindelijk samen heb kunnen toevoegen.
+
+
+```ejs
+
+<li class="vacancy">
+    <div class="image">
+        <% if (item.photo && item.photo.id) { %>
+        <img src="https://fdnd-agency.directus.app/assets/<%= item.photo.id %>" alt="<%= item.title %>" width="<%= item.photo.width %>" height="<%= item.photo.height %>">
+        <% } else { %>
+            <img src="https://fdnd-agency.directus.app/assets/<%= item.agency_id.photo.id %>" alt="<%= item.title %>" width="<%= item.agency_id.photo.width %>" height="<%= item.agency_id.photo.height %>">
+        <% } %>
+    </div>
+
+    <article class="content">
+        <div class="title">
+            <h3><%= item.title %></h3>
+        </div>
+
+        <div class="subtitle">
+            <b><a aria-label="Bekijk vacature" href="/member/<%= item.agency_id.id %>"><%= item.agency_id.title %></a> · </b>
+
+            <% 
+                let date = new Date(item.date_posted);
+                if (!isNaN(date.getTime())) { 
+                    let options = { year: 'numeric', month: 'long', day: 'numeric' };
+                    let formattedDate = date.toLocaleDateString('nl-NL', options);
+            %>
+                    <%= formattedDate %>
+            <% } else { %>
+                    Invalid Date
+            <% } %>
+        </div>
+        
+        <div class="details vacancy">
+            <!-- Locatie -->
+            <% if (item.locatie !== null) { %>
+                <div class="tag">
+                    <svg>
+                    <p><%= item.locatie %></p>
+                </div>
+            <% } %>
+
+            <!-- Employment -->
+            <% if (item.employment !== null) { %>
+                <div class="tag">
+                    <svg>
+                    <p><%= item.employment %></p>
+                </div>
+            <% } %>
+
+            <!-- Salary -->
+            <% if (item.salary !== null) { %>
+                <div class="tag">
+                    <svg>
+                    <p><%= item.salary %></p>
+                </div>
+            <% } %>
+
+            <!-- Colleges -->
+            <% if (item.agency_id.colleagues !== null) { %>
+                
+                <div class="tag">
+                    <svg>
+
+                    <p><%= item.agency_id.colleagues %>+ Collega's</p>
+                </div>
+            <% } %>
+        </div>
+        <a aria-label="Bekijk vacature" class="btn primary" href="/vacancy/<%= item.id %>">Bekijk vacature</a>
+    </article>
+</li>
 ```
 
 
 
 
 
-JavaScript
-Op dit moment gebruik ik nog geen posts
+
+
