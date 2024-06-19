@@ -56,10 +56,13 @@ Bij dit voorbeeld maak ik gebruik van de [helper](#Helpers) functie om mijn data
 
 Uiteindelijk wordt de data ingeladen in de `data` item die ik daarna kan ophalen op de ejs pagina's.
 
+```js
+
 fetchFromApi('/dda_agencies/' + req.params.id + "?fields=*.*.*.*").then(data => {
   // Render de pagina voor elk lid en de data van de API
   res.render(page, { member: data.data || [] });
 });
+```
 
 ## Pagina laden met data met zoekresultaat
 Bij dit voorbeeld maak ik gebruik van de [helper](#Helpers) functie om mijn data in te halen. Ik wil hier filteren op de lijst. Deze functie kan ik gebruiken voor zowel als de vacatures als de leden. 
