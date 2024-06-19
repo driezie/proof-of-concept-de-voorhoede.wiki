@@ -114,6 +114,8 @@ app.get('/member/next/:id', (req, res) => {
 ## 404 Pagina's
 Voor de pagina's waar ik nog niet aan ben gekomen heb ik een 404 pagina aan toe gegeven. Hierdoor krijg ik geen pagina's die rare errors geven maar zal er een pagina laden waar er staat dat de pagina niet is gevonden.
 
+```js
+
 // Routes om pagina's weer te geven 404
 const pages404 = ['apply', 'sitemap', 'privacy', 'cases', '/theme/darkmode', '/theme/lightmode'];
 
@@ -122,6 +124,7 @@ pages404.forEach(page => {
     res.render('404');
   });
 });
+```
 
 ## Applicatie starten
 
