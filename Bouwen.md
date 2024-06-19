@@ -266,9 +266,46 @@ Bekijk hier de vacature layouten hoe ik dit uiteindelijk samen heb kunnen toevoe
 </li>
 ```
 
+### Agency component/geen component
+Voor de agency heb ik geen component gemaakt omdat ik deze maar voor 1 pagina gebruik en niet op verschillende pagina's gebruik.
+
+Hier is mijn Agency component:
+```ejs
+
+<% data.forEach(item=> { %>
+  <li>
+    <div class="banner">
+      <picture class="banner">
+        <img src="https://fdnd-agency.directus.app/assets/<%= item.photo %>" alt="">
+      </picture>
+      <picture class="logo">
+        <img src="https://fdnd-agency.directus.app/assets/<%= item.logo %>" alt="">
+      </picture>
+    </div>
+    <h3>
+      <%= item.title %>
+    </h3>
+    <div class="description">
+      <%- item.summary || "<p>Er is momenteel geen intro beschrijving voor dit bedrijf.</p>" %>
+    </div>
+    <p>
+      Open vacatures: <%= item.vacancies.length %>
+    </p>
+    <div class="buttons">
+      <a aria-label="Bekijk alle vacatures" class="btn secondary line-animation" href="/member/<%= item.id %>#vacancies">Bekijk open vacatures</a>
+      <a aria-label="Bekijk profiel" class="btn primary" href="/member/<%= item.id %>">Bekijk profiel</a>
+    </div>
+  </li>
+<% }) %>
+```
 
 
+## Javascript
+Voor dit project heb ik javascript gebruikt zodat als er een pagina wordt ingeladen met html, dat als er ergens een link wordt toegevoegd dat deze de styling zullen krijgen met `line-animation`.
+```js
 
-
-
+document.querySelectorAll(".members .content .description a").forEach(function(link) {
+  link.classList.add("line-animation");
+});
+```
 
